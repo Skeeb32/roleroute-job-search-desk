@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fb">
+  <title>RoleRoute — Software engineer job search desk</title>
+  <style>
+    :root {
+      --ink: #172033; --muted: #6e788b; --line: #e6e9ef; --paper: #fff;
+      --canvas: #f5f7fa; --navy: #192a47; --blue: #365ee8; --blue-soft: #edf1ff;
+      --green: #15835d; --green-soft: #e8f6ef; --amber: #a56613; --amber-soft: #fff5e5;
+      --red: #b64152; --shadow: 0 12px 32px rgba(32, 47, 79, .06);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--canvas); }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .layout { min-height: 100vh; display: grid; grid-template-columns: 232px minmax(0, 1fr); }
+    aside { position: sticky; top: 0; height: 100vh; padding: 27px 18px; background: var(--navy); color: #fff; display: flex; flex-direction: column; }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 8px; font-size: 17px; font-weight: 750; letter-spacing: -.4px; }
+    .brand-mark { height: 33px; width: 33px; display: grid; place-items: center; border-radius: 11px; background: #6d8aff; font-size: 17px; }
+    .side-label { margin: 39px 10px 10px; color: #9eabc2; text-transform: uppercase; letter-spacing: 1px; font-size: 10px; font-weight: 750; }
+    .nav { display: grid; gap: 6px; }
+    .nav button { display: flex; align-items: center; gap: 12px; border: 0; width: 100%; text-align: left; color: #cbd3e1; background: transparent; padding: 11px 12px; border-radius: 9px; font-size: 13px; font-weight: 560; }
+    .nav button:hover, .nav button.active { background: #2a3b5c; color: #fff; }
+    .nav-icon { width: 18px; text-align: center; opacity: .9; }
+    .side-bottom { margin-top: auto; }
+    .local-note { padding: 14px 13px; border: 1px solid #384a68; background: #223452; border-radius: 12px; color: #dce4f1; font-size: 11px; line-height: 1.55; }
+    .local-note strong { display: block; margin-bottom: 4px; color: #fff; font-size: 12px; }
+    main { min-width: 0; max-width: 1440px; width: 100%; padding: 28px clamp(22px, 4vw, 58px) 50px; margin: auto; }
+    .topline { display: flex; justify-content: space-between; gap: 20px; align-items: center; margin-bottom: 35px; }
+    .crumb { color: var(--muted); font-size: 12px; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .today { color: var(--muted); font-size: 12px; margin-right: 6px; }
+    .avatar { display: grid; place-items: center; width: 34px; height: 34px; background: #e4eaff; color: #3653bc; border-radius: 50%; font-size: 12px; font-weight: 750; }
+    .page-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
+    h1 { margin: 0; font-size: clamp(25px, 3vw, 32px); letter-spacing: -1px; line-height: 1.15; }
+    .subhead { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+    .button { border: 1px solid var(--line); background: #fff; color: #344057; border-radius: 8px; padding: 9px 13px; font-size: 12px; font-weight: 680; transition: .15s ease; }
+    .button:hover { border-color: #cbd2df; transform: translateY(-1px); }
+    .button.primary { color: #fff; border-color: var(--blue); background: var(--blue); box-shadow: 0 3px 8px #365ee82a; }
+    .button.primary:hover { background: #2d50cf; }
+    .button.small { font-size: 11px; padding: 7px 10px; }
+    .button.ghost { color: var(--muted); background: transparent; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; margin-bottom: 22px; }
+    .stat { padding: 17px 19px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 3px 10px #17203305; }
+    .stat-top { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 11px; }
+    .stat-icon { display: grid; place-items: center; width: 28px; height: 28px; background: #f1f3f8; border-radius: 8px; color: #53617a; }
+    .stat-value { margin-top: 8px; font-size: 26px; font-weight: 730; letter-spacing: -.7px; }
+    .stat-caption { margin-top: 1px; color: #8a93a3; font-size: 10px; }
+    .content-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(275px, .8fr); gap: 18px; align-items: start; }
+    .panel { border: 1px solid var(--line); background: var(--paper); border-radius: 13px; box-shadow: var(--shadow); }
+    .panel-head { display: flex; justify-content: space-between; gap: 15px; align-items: flex-start; padding: 19px 20px 0; }
+    .panel-title { margin: 0; font-size: 14px; letter-spacing: -.15px; }
+    .panel-desc { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .search-form { padding: 19px 20px 20px; }
+    .form-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 13px; }
+    .field { display: grid; gap: 6px; min-width: 0; }
+    .field label { font-size: 11px; font-weight: 680; color: #3c465a; }
+    .field input, .field select, .field textarea { min-width: 0; width: 100%; border: 1px solid #dfe3eb; background: #fff; color: var(--ink); border-radius: 7px; outline: none; padding: 10px 11px; font-size: 12px; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: #8199f6; box-shadow: 0 0 0 3px #365ee812; }
+    .field input::placeholder, .field textarea::placeholder { color: #a0a8b6; }
+    .field-hint { color: #9098a7; font-size: 10px; margin-top: -1px; }
+    .search-options { display: flex; align-items: center; gap: 14px; margin: 14px 0 18px; }
+    .check { display: flex; gap: 7px; align-items: center; font-size: 11px; color: #4b566a; }
+    .check input { accent-color: var(--blue); }
+    .search-actions { display: flex; align-items: center; gap: 9px; }
+    .search-actions .button.primary { flex: 1; }
+    .section-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 24px 0 12px; }
+    .section-row h2 { margin: 0; font-size: 15px; letter-spacing: -.3px; }
+    .section-row p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+    .segmented { display: flex; align-items: center; gap: 3px; padding: 3px; background: #e9edf3; border-radius: 8px; }
+    .segmented button { padding: 6px 9px; border: 0; background: transparent; color: #677186; border-radius: 6px; font-size: 10px; }
+    .segmented button.active { background: white; color: #26344c; box-shadow: 0 1px 4px #26344c16; font-weight: 700; }
+    .jobs { display: grid; gap: 10px; }
+    .job-card { padding: 15px 17px; border-radius: 11px; border: 1px solid var(--line); background: white; transition: .15s ease; }
+    .job-card:hover { box-shadow: 0 8px 18px #1720330b; border-color: #d5dbe7; }
+    .job-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .company-line { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .company-mark { flex: 0 0 34px; display: grid; place-items: center; width: 34px; height: 34px; background: #eff2f8; color: #51617c; border-radius: 9px; font-size: 11px; font-weight: 760; }
+    .job-title { margin: 0; font-size: 13px; font-weight: 730; line-height: 1.35; }
+    .company-name { margin-top: 3px; color: #737e91; font-size: 11px; }
+    .status { flex: 0 0 auto; border-radius: 99px; padding: 5px 8px; background: #f0f2f6; color: #647086; font-size: 9px; font-weight: 720; }
+    .status.Interested { background: var(--blue-soft); color: #405ac5; }
+    .status.Preparing { background: var(--amber-soft); color: var(--amber); }
+    .status.Applied { background: var(--green-soft); color: var(--green); }
+    .status.Interviewing { background: #f3edff; color: #7751a9; }
+    .job-meta { display: flex; flex-wrap: wrap; gap: 7px 13px; margin: 13px 0; color: #707b8e; font-size: 10px; }
+    .job-meta span { display: inline-flex; align-items: center; gap: 5px; }
+    .job-note { margin: 0 0 12px; color: #687387; font-size: 11px; line-height: 1.5; white-space: pre-wrap; }
+    .job-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid #f0f1f5; padding-top: 11px; }
+    .job-date { color: #929aaa; font-size: 10px; }
+    .job-actions { display: flex; align-items: center; gap: 7px; }
+    .status-select { border: 1px solid #e2e6ed; color: #536078; background: #fff; padding: 6px 7px; max-width: 115px; border-radius: 6px; font-size: 10px; }
+    .text-button { border: 0; color: #8a94a5; background: transparent; font-size: 10px; padding: 5px; }
+    .text-button:hover { color: var(--red); }
+    .empty { border: 1px dashed #d8deea; background: #fbfcfe; padding: 30px 20px; text-align: center; border-radius: 11px; }
+    .empty-icon { display: grid; place-items: center; width: 39px; height: 39px; margin: 0 auto 10px; border-radius: 12px; background: #edf1ff; color: #4968df; font-size: 18px; }
+    .empty h3 { margin: 0; font-size: 12px; }
+    .empty p { max-width: 270px; margin: 6px auto 13px; color: var(--muted); font-size: 11px; line-height: 1.55; }
+    .right-column { display: grid; gap: 16px; }
+    .saved-list { padding: 12px 15px 15px; display: grid; gap: 8px; }
+    .saved-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px; border: 1px solid #edf0f4; border-radius: 8px; }
+    .saved-main { min-width: 0; }
+    .saved-name { overflow: hidden; color: #344057; font-size: 11px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .saved-sub { margin-top: 3px; color: #8b94a3; font-size: 10px; }
+    .saved-actions { display: flex; gap: 3px; }
+    .icon-button { width: 27px; height: 27px; display: grid; place-items: center; border: 0; background: transparent; color: #788398; border-radius: 6px; }
+    .icon-button:hover { background: #f1f3f8; color: var(--blue); }
+    .empty-saved { color: #8992a2; padding: 14px 5px 15px; text-align: center; font-size: 10px; }
+    .tip-card { padding: 17px; background: #eff3ff; border-color: #e1e8ff; }
+    .tip-label { display: flex; align-items: center; gap: 7px; color: #4660c4; text-transform: uppercase; letter-spacing: .7px; font-size: 9px; font-weight: 780; }
+    .tip-card h3 { margin: 9px 0 6px; color: #283b79; font-size: 13px; }
+    .tip-card p { margin: 0; color: #596891; font-size: 10px; line-height: 1.65; }
+    .tip-card a { display: inline-block; margin-top: 11px; color: #3656c5; font-size: 10px; font-weight: 700; text-decoration: none; }
+    .tip-card a:hover { text-decoration: underline; }
+    .fine-print { color: #9098a6; font-size: 9px; line-height: 1.55; padding: 0 2px; }
+    .fine-print a { color: #707c92; }
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 14px); opacity: 0; pointer-events: none; background: #18243a; color: white; padding: 10px 15px; border-radius: 8px; font-size: 11px; box-shadow: 0 6px 20px #18243a40; transition: .2s; z-index: 20; }
+    .toast.show { transform: translate(-50%,0); opacity: 1; }
+    dialog { border: 0; padding: 0; width: min(520px, calc(100% - 28px)); border-radius: 14px; box-shadow: 0 24px 70px #18243a38; color: var(--ink); }
+    dialog::backdrop { background: #10192b78; backdrop-filter: blur(2px); }
+    .modal-head { padding: 20px 22px 15px; border-bottom: 1px solid var(--line); }
+    .modal-head h2 { margin: 0; font-size: 17px; }
+    .modal-head p { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+    .modal-body { padding: 18px 22px 22px; }
+    .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+    .modal-grid .full { grid-column: 1 / -1; }
+    .field textarea { min-height: 78px; resize: vertical; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 18px; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .settings-panel { max-width: 680px; padding-bottom: 5px; }
+    .settings-block { padding: 18px 20px; border-top: 1px solid #eff1f5; }
+    .settings-block h3 { margin: 0 0 6px; font-size: 12px; }
+    .settings-block p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .settings-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
+    .notice { padding: 12px; margin-top: 13px; background: #fff8ea; color: #765624; border-radius: 8px; font-size: 10px; line-height: 1.55; }
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 190px minmax(0,1fr); }
+      .content-grid { grid-template-columns: minmax(0,1fr); }
+      .right-column { grid-template-columns: 1fr 1fr; align-items: start; }
+      .fine-print { grid-column: 1 / -1; }
+    }
+    @media (max-width: 680px) {
+      .layout { display: block; }
+      aside { position: sticky; z-index: 4; width: 100%; height: auto; padding: 12px 15px; flex-direction: row; align-items: center; justify-content: space-between; }
+      .brand { font-size: 15px; }
+      .brand-mark { width: 30px; height: 30px; }
+      .side-label, .side-bottom { display: none; }
+      .nav { display: flex; gap: 2px; }
+      .nav button { width: auto; padding: 8px 9px; font-size: 0; }
+      .nav-icon { font-size: 15px; }
+      main { padding: 20px 15px 35px; }
+      .topline { margin-bottom: 25px; }
+      .today { display: none; }
+      .page-head { align-items: flex-start; }
+      .page-head .button { white-space: nowrap; }
+      .stats { grid-template-columns: repeat(2, 1fr); gap: 9px; }
+      .stat { padding: 13px; }
+      .stat-value { font-size: 23px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .search-options { flex-wrap: wrap; }
+      .right-column { grid-template-columns: 1fr; }
+      .fine-print { grid-column: auto; }
+      .section-row { align-items: flex-start; flex-direction: column; }
+      .segmented { max-width: 100%; overflow: auto; }
+      .modal-grid { grid-template-columns: 1fr; }
+      .modal-grid .full { grid-column: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside>
+      <div class="brand"><span class="brand-mark">↗</span><span>RoleRoute</span></div>
+      <div class="side-label">Workspace</div>
+      <nav class="nav" aria-label="Main navigation">
+        <button class="active" data-view="dashboard"><span class="nav-icon">▦</span>Dashboard</button>
+        <button data-view="pipeline"><span class="nav-icon">▤</span>My pipeline</button>
+        <button data-view="settings"><span class="nav-icon">⚙</span>Data & settings</button>
+      </nav>
+      <div class="side-bottom"><div class="local-note"><strong>Private by default</strong>Your saved searches and job list stay in this browser on this device.</div></div>
+    </aside>
+
+    <main>
+      <div class="topline"><div class="crumb">Workspace <span aria-hidden="true">/</span> <span id="crumbLabel">Dashboard</span></div><div class="top-actions"><span class="today" id="today"></span><span class="avatar">SE</span></div></div>
+      <div class="page-head"><div><h1 id="pageTitle">Your job search desk</h1><p class="subhead" id="pageSubtitle">Find software engineering roles and keep each application moving.</p></div><button class="button primary" id="addJobTop">＋ Add a role</button></div>
+
+      <section class="view active" id="dashboardView">
+        <div class="stats">
+          <div class="stat"><div class="stat-top">Tracked roles <span class="stat-icon">▤</span></div><div class="stat-value" id="totalCount">0</div><div class="stat-caption">In your pipeline</div></div>
+          <div class="stat"><div class="stat-top">To review <span class="stat-icon">◷</span></div><div class="stat-value" id="reviewCount">0</div><div class="stat-caption">Interested or preparing</div></div>
+          <div class="stat"><div class="stat-top">Applications sent <span class="stat-icon">↗</span></div><div class="stat-value" id="appliedCount">0</div><div class="stat-caption">Marked as applied</div></div>
+          <div class="stat"><div class="stat-top">Interviews <span class="stat-icon">✦</span></div><div class="stat-value" id="interviewCount">0</div><div class="stat-caption">In progress</div></div>
+        </div>
+
+        <div class="content-grid">
+          <div>
+            <section class="panel">
+              <div class="panel-head"><div><h2 class="panel-title">Search Indeed</h2><p class="panel-desc">Set your filters, then open matching listings on Indeed.</p></div><span class="status Interested">SOFTWARE ENGINEERING</span></div>
+              <form class="search-form" id="searchForm">
+                <div class="form-grid">
+                  <div class="field"><label for="keywords">Job titles or keywords</label><input id="keywords" value="Software Engineer" placeholder="e.g. Backend Engineer, Python" required><span class="field-hint">Use a title, skill, or phrase that Indeed can search.</span></div>
+                  <div class="field"><label for="location">Location</label><input id="location" placeholder="City, state, or ZIP code" value="Indianapolis, IN"></div>
+                  <div class="field"><label for="datePosted">Posted within</label><select id="datePosted"><option value="1">Past 24 hours</option><option value="3">Past 3 days</option><option value="7" selected>Past 7 days</option><option value="14">Past 14 days</option><option value="">Any time</option></select></div>
+                  <div class="field"><label for="radius">Distance</label><select id="radius"><option value="5">5 miles</option><option value="10">10 miles</option><option value="25" selected>25 miles</option><option value="50">50 miles</option><option value="100">100 miles</option></select></div>
+                </div>
+                <div class="search-options"><label class="check"><input id="remote" type="checkbox"> Remote roles</label><label class="check"><input id="hybrid" type="checkbox"> Include hybrid in keyword</label></div>
+                <div class="search-actions"><button class="button primary" type="submit">Open results on Indeed <span aria-hidden="true">↗</span></button><button class="button" type="button" id="saveSearch">Save search</button></div>
+              </form>
+            </section>
+
+            <div class="section-row"><div><h2>Application pipeline</h2><p>Keep interesting roles organized from discovery to interview.</p></div><div class="segmented" role="group" aria-label="Filter job roles" id="filters"><button class="active" data-filter="All">All</button><button data-filter="Interested">Interested</button><button data-filter="Preparing">Preparing</button><button data-filter="Applied">Applied</button><button data-filter="Interviewing">Interviewing</button></div></div>
+            <div class="jobs" id="dashboardJobs"></div>
+          </div>
+
+          <div class="right-column">
+            <section class="panel"><div class="panel-head"><div><h2 class="panel-title">Saved searches</h2><p class="panel-desc">Run them again whenever you like.</p></div><button class="button ghost small" id="clearSearches">Clear</button></div><div class="saved-list" id="savedSearches"></div></section>
+            <section class="panel tip-card"><div class="tip-label"><span>✦</span> Indeed feature update</div><h3>Automatic Apply For Me is paused</h3><p>Indeed said in August 2026 that it paused automatic submissions while it develops a mode where job seekers review drafted applications before submitting. The beta remains limited; check your Indeed account for availability.</p><a href="https://www.indeed.com/news/releases/indeed-tests-apply-for-me-job-search" target="_blank" rel="noopener noreferrer">Read Indeed’s update ↗</a></section>
+            <div class="fine-print">This dashboard opens public Indeed search pages and stores only the role details you enter here. It does not read Indeed pages, activate Apply For Me, or submit applications. If Indeed offers the review-first beta in your account, use it there.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="pipelineView"><div class="panel settings-panel"><div class="panel-head"><div><h2 class="panel-title">Your application pipeline</h2><p class="panel-desc">Every role you have added, with its current status.</p></div></div><div class="settings-block"><div class="jobs" id="allJobs"></div></div></div></section>
+
+      <section class="view" id="settingsView"><div class="panel settings-panel"><div class="panel-head"><div><h2 class="panel-title">Data & settings</h2><p class="panel-desc">Your information stays in this browser unless you export it.</p></div></div><div class="settings-block"><h3>Export your job data</h3><p>Download a backup of your saved searches and tracked roles as a JSON file.</p><div class="settings-actions"><button class="button" id="exportData">Export backup</button><button class="button" id="exportCsv">Export roles as CSV</button></div></div><div class="settings-block"><h3>Clear this browser’s data</h3><p>This removes all saved searches and tracked roles from this browser.</p><div class="settings-actions"><button class="button" id="clearData">Clear all local data</button></div><div class="notice">Do not store your Indeed password or sensitive personal information here. This tool does not need account access.</div></div></div></section>
+      <div class="fine-print" style="margin-top:22px">RoleRoute is an independent job-search helper and is not affiliated with Indeed.</div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="jobDialog">
+    <div class="modal-head"><h2>Add a role to your pipeline</h2><p>Copy the listing details from Indeed. You can update its status any time.</p></div>
+    <form class="modal-body" id="jobForm">
+      <div class="modal-grid">
+        <div class="field"><label for="jobTitle">Job title</label><input id="jobTitle" required placeholder="Software Engineer"></div>
+        <div class="field"><label for="company">Company</label><input id="company" required placeholder="Company name"></div>
+        <div class="field"><label for="jobLocation">Location</label><input id="jobLocation" placeholder="Remote or city, state"></div>
+        <div class="field"><label for="salary">Salary (optional)</label><input id="salary" placeholder="e.g. $130k–$160k"></div>
+        <div class="field full"><label for="jobUrl">Indeed listing URL</label><input id="jobUrl" type="url" required placeholder="https://www.indeed.com/viewjob?..." /></div>
+        <div class="field full"><label for="notes">Notes (optional)</label><textarea id="notes" placeholder="Why it looks interesting, a contact, or a follow-up reminder"></textarea></div>
+      </div>
+      <div class="modal-actions"><button class="button" type="button" id="cancelJob">Cancel</button><button class="button primary" type="submit">Add role</button></div>
+    </form>
+  </dialog>
+
+  <script>
+    (() => {
+      const KEY = 'roleroute-v1';
+      const statuses = ['Interested', 'Preparing', 'Applied', 'Interviewing', 'Closed'];
+      const $ = (s, root = document) => root.querySelector(s);
+      const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+      let data = loadData();
+      let currentFilter = 'All';
+      let toastTimer;
+      function loadData() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+          return { jobs: Array.isArray(saved.jobs) ? saved.jobs : [], searches: Array.isArray(saved.searches) ? saved.searches : [] };
+        } catch { return { jobs: [], searches: [] }; }
+      }
+      function saveData() { localStorage.setItem(KEY, JSON.stringify(data)); }
+      function esc(value) { return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+      function initials(value) { return String(value || '?').trim().split(/\s+/).slice(0,2).map(part => part[0] || '').join('').toUpperCase(); }
+      function showToast(message) {
+        const el = $('#toast'); el.textContent = message; el.classList.add('show');
+        clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+      }
+      function renderStats() {
+        $('#totalCount').textContent = data.jobs.length;
+        $('#reviewCount').textContent = data.jobs.filter(job => ['Interested','Preparing'].includes(job.status)).length;
+        $('#appliedCount').textContent = data.jobs.filter(job => job.status === 'Applied').length;
+        $('#interviewCount').textContent = data.jobs.filter(job => job.status === 'Interviewing').length;
+      }
+      function card(job) {
+        const safeUrl = safeHttpUrl(job.url);
+        const date = job.addedAt ? new Date(job.addedAt).toLocaleDateString(undefined, {month:'short',day:'numeric',year:'numeric'}) : '';
+        const meta = [job.location, job.salary].filter(Boolean).map(x => `<span>◦ ${esc(x)}</span>`).join('');
+        return `<article class="job-card" data-id="${esc(job.id)}"><div class="job-top"><div class="company-line"><div class="company-mark">${esc(initials(job.company))}</div><div><h3 class="job-title">${esc(job.title)}</h3><div class="company-name">${esc(job.company)}</div></div></div><span class="status ${esc(job.status)}">${esc(job.status)}</span></div><div class="job-meta">${meta || '<span>◦ Location not added</span>'}</div>${job.notes ? `<p class="job-note">${esc(job.notes)}</p>` : ''}<div class="job-bottom"><span class="job-date">Added ${esc(date)}</span><div class="job-actions">${safeUrl ? `<a class="button small" href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer">View on Indeed ↗</a>` : ''}<select class="status-select" aria-label="Update status for ${esc(job.title)}">${statuses.map(status => `<option ${job.status === status ? 'selected' : ''}>${status}</option>`).join('')}</select><button class="text-button delete-job" type="button" title="Remove role">Remove</button></div></div></article>`;
+      }
+      function safeHttpUrl(value) {
+        try { const url = new URL(value); return ['http:','https:'].includes(url.protocol) ? url.href : ''; } catch { return ''; }
+      }
+      function emptyState() { return `<div class="empty"><div class="empty-icon">＋</div><h3>No roles here yet</h3><p>Search Indeed, then add a role you want to keep track of.</p><button class="button small add-empty" type="button">Add a role</button></div>`; }
+      function renderJobs() {
+        renderStats();
+        const dashboard = currentFilter === 'All' ? data.jobs : data.jobs.filter(job => job.status === currentFilter);
+        const sorted = [...dashboard].sort((a,b) => (b.addedAt || '').localeCompare(a.addedAt || ''));
+        $('#dashboardJobs').innerHTML = sorted.length ? sorted.map(card).join('') : emptyState();
+        const all = [...data.jobs].sort((a,b) => (b.addedAt || '').localeCompare(a.addedAt || ''));
+        $('#allJobs').innerHTML = all.length ? all.map(card).join('') : emptyState();
+        bindJobCards();
+      }
+      function bindJobCards() {
+        $$('.job-card').forEach(el => {
+          const id = el.dataset.id;
+          $('.status-select', el).addEventListener('change', event => {
+            const job = data.jobs.find(item => item.id === id); if (!job) return;
+            job.status = event.target.value; saveData(); renderJobs(); showToast('Status updated');
+          });
+          $('.delete-job', el).addEventListener('click', () => {
+            data.jobs = data.jobs.filter(item => item.id !== id); saveData(); renderJobs(); showToast('Role removed');
+          });
+        });
+        $$('.add-empty').forEach(button => button.addEventListener('click', openJobDialog));
+      }
+      function renderSearches() {
+        const host = $('#savedSearches');
+        if (!data.searches.length) { host.innerHTML = '<div class="empty-saved">No saved searches yet. Save one from the search form.</div>'; return; }
+        host.innerHTML = data.searches.map(search => `<div class="saved-item" data-id="${esc(search.id)}"><div class="saved-main"><div class="saved-name">${esc(search.name)}</div><div class="saved-sub">${esc(search.location || 'Any location')} · ${search.remote ? 'Remote' : 'On-site / hybrid'}</div></div><div class="saved-actions"><button class="icon-button run-search" type="button" title="Run search" aria-label="Run ${esc(search.name)}">↗</button><button class="icon-button remove-search" type="button" title="Remove search" aria-label="Remove ${esc(search.name)}">×</button></div></div>`).join('');
+        $$('.saved-item', host).forEach(el => {
+          const item = data.searches.find(search => search.id === el.dataset.id);
+          $('.run-search', el).addEventListener('click', () => { fillSearch(item); openIndeed(item); });
+          $('.remove-search', el).addEventListener('click', () => { data.searches = data.searches.filter(search => search.id !== item.id); saveData(); renderSearches(); });
+        });
+      }
+      function readSearchForm() {
+        const keywords = $('#keywords').value.trim();
+        return { id: crypto.randomUUID(), name: keywords || 'Software Engineer', keywords, location: $('#location').value.trim(), date: $('#datePosted').value, radius: $('#radius').value, remote: $('#remote').checked, hybrid: $('#hybrid').checked };
+      }
+      function buildIndeedUrl(search) {
+        const q = `${search.keywords || 'Software Engineer'}${search.hybrid ? ' hybrid' : ''}`;
+        const params = new URLSearchParams({ q, l: search.remote ? 'Remote' : (search.location || '') });
+        if (search.date) params.set('fromage', search.date);
+        if (search.radius && !search.remote) params.set('radius', search.radius);
+        return `https://www.indeed.com/jobs?${params.toString()}`;
+      }
+      function openIndeed(search) { window.open(buildIndeedUrl(search), '_blank', 'noopener,noreferrer'); }
+      function fillSearch(search) {
+        $('#keywords').value = search.keywords || '';
+        $('#location').value = search.location || '';
+        $('#datePosted').value = search.date ?? '7';
+        $('#radius').value = search.radius || '25';
+        $('#remote').checked = Boolean(search.remote);
+        $('#hybrid').checked = Boolean(search.hybrid);
+      }
+      function openJobDialog() { $('#jobDialog').showModal(); }
+      function switchView(name) {
+        $$('.nav button').forEach(button => button.classList.toggle('active', button.dataset.view === name));
+        $$('.view').forEach(view => view.classList.toggle('active', view.id === `${name}View`));
+        const labels = { dashboard: ['Dashboard','Your job search desk','Find software engineering roles and keep each application moving.'], pipeline: ['My pipeline','Your application pipeline','Track every role you have saved.'], settings: ['Data & settings','Your data, your device','Manage your local job-search data.'] };
+        $('#crumbLabel').textContent = labels[name][0]; $('#pageTitle').textContent = labels[name][1]; $('#pageSubtitle').textContent = labels[name][2];
+        $('#addJobTop').style.display = name === 'settings' ? 'none' : '';
+      }
+      function download(filename, contents, type) {
+        const blob = new Blob([contents], {type}); const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = filename; link.click(); URL.revokeObjectURL(link.href);
+      }
+      function csvCell(value) { return `"${String(value ?? '').replace(/"/g,'""')}"`; }
+
+      $('#today').textContent = new Date().toLocaleDateString(undefined, {weekday:'short',month:'short',day:'numeric'});
+      $$('.nav button').forEach(button => button.addEventListener('click', () => switchView(button.dataset.view)));
+      $('#searchForm').addEventListener('submit', event => { event.preventDefault(); openIndeed(readSearchForm()); });
+      $('#saveSearch').addEventListener('click', () => {
+        const item = readSearchForm();
+        if (!item.keywords) { showToast('Add a job title or keyword first'); return; }
+        const duplicate = data.searches.some(search => search.keywords === item.keywords && search.location === item.location && search.remote === item.remote);
+        if (duplicate) { showToast('That search is already saved'); return; }
+        data.searches.unshift(item); saveData(); renderSearches(); showToast('Search saved');
+      });
+      $('#clearSearches').addEventListener('click', () => { if (!data.searches.length) return; data.searches = []; saveData(); renderSearches(); showToast('Saved searches cleared'); });
+      $('#filters').addEventListener('click', event => {
+        const button = event.target.closest('button[data-filter]'); if (!button) return;
+        currentFilter = button.dataset.filter; $$('#filters button').forEach(item => item.classList.toggle('active', item === button)); renderJobs();
+      });
+      $('#addJobTop').addEventListener('click', openJobDialog);
+      $('#cancelJob').addEventListener('click', () => $('#jobDialog').close());
+      $('#jobDialog').addEventListener('click', event => { if (event.target === $('#jobDialog')) $('#jobDialog').close(); });
+      $('#jobForm').addEventListener('submit', event => {
+        event.preventDefault();
+        const url = safeHttpUrl($('#jobUrl').value.trim());
+        if (!url) { showToast('Enter a valid http or https listing URL'); return; }
+        if (data.jobs.some(job => job.url === url)) { showToast('That listing is already in your pipeline'); return; }
+        data.jobs.unshift({ id: crypto.randomUUID(), title: $('#jobTitle').value.trim(), company: $('#company').value.trim(), location: $('#jobLocation').value.trim(), salary: $('#salary').value.trim(), url, notes: $('#notes').value.trim(), status: 'Interested', addedAt: new Date().toISOString() });
+        saveData(); renderJobs(); $('#jobForm').reset(); $('#jobDialog').close(); showToast('Role added to your pipeline');
+      });
+      $('#exportData').addEventListener('click', () => download('roleroute-backup.json', JSON.stringify(data,null,2), 'application/json'));
+      $('#exportCsv').addEventListener('click', () => {
+        const rows = [['Title','Company','Location','Salary','Status','Listing URL','Notes','Added'], ...data.jobs.map(job => [job.title,job.company,job.location,job.salary,job.status,job.url,job.notes,job.addedAt])];
+        download('roleroute-roles.csv', rows.map(row => row.map(csvCell).join(',')).join('\r\n'), 'text/csv');
+      });
+      $('#clearData').addEventListener('click', () => {
+        if (!data.jobs.length && !data.searches.length) { showToast('There is no saved data to clear'); return; }
+        if (!window.confirm('Remove all saved searches and tracked roles from this browser?')) return;
+        data = {jobs:[], searches:[]}; saveData(); renderJobs(); renderSearches(); showToast('Local data cleared');
+      });
+      renderJobs(); renderSearches();
+    })();
+  </script>
+</body>
+</html>
